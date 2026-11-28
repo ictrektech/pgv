@@ -19,7 +19,7 @@ platform:
   version: ">=3.0.0"
 
 profiles:
-  - name: amd
+  - name: amd-cpu
     title:
       zh-CN: AMD64
       en: AMD64
@@ -28,8 +28,8 @@ profiles:
       en: x86_64 / AMD64 platform, using the PGV image from the AMD_with_cuda sheet.
     caps:
       arch: amd64
-    conflicts: [arm]
-  - name: arm
+    conflicts: [arm-cpu]
+  - name: arm-cpu
     title:
       zh-CN: ARM64
       en: ARM64
@@ -38,7 +38,7 @@ profiles:
       en: ARM64 platform, using the PGV image from the unified ARM release sheets.
     caps:
       arch: arm64
-    conflicts: [amd]
+    conflicts: [amd-cpu]
 
 require-profiles: true
 
