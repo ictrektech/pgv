@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
 ARG NODE_IMAGE=node:24.18.0-trixie-slim
 ARG RUST_IMAGE=rust:1-trixie
+ARG PGV_VIEWER_BASE=debian:trixie-slim
 FROM ${RUST_IMAGE} AS backend
 RUN sed -i 's|deb.debian.org|mirrors.huaweicloud.com|g' /etc/apt/sources.list.d/debian.sources && apt-get update && apt-get install -y --no-install-recommends cmake pkg-config perl make clang libssl-dev python3 && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
@@ -32,6 +33,10 @@ COPY ictrek.app/src ./ictrek.app/src
 COPY pgv/README.md pgv/PG17-MIGRATION.md ./pgv/
 COPY VOS.md ./
 RUN VITE_DBX_BASE_PATH=/app/com.ictrek.pgv/ pnpm build
+
+FROM ${PGV_VIEWER_BASE} AS viewer-frontend
+RUN rm -rf /app/static
+COPY --from=frontend /src/dist /app/static
 
 FROM debian:trixie-slim
 RUN sed -i 's|deb.debian.org|mirrors.huaweicloud.com|g' /etc/apt/sources.list.d/debian.sources && apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tini gosu libssl3t64 && rm -rf /var/lib/apt/lists/* && useradd --system --uid 10001 --user-group --home-dir /data pgv

@@ -9,6 +9,7 @@ import apiEn from './pgv-api.en.md?raw';
 import apiZhTW from './pgv-api.zh-TW.md?raw';
 import manualZh from '../../../../ictrek.app/src/README.zh-CN.md?raw';
 import manualEn from '../../../../ictrek.app/src/README.en.md?raw';
+import manualZhTW from '../../../../ictrek.app/src/README.zh-TW.md?raw';
 import imageNotes from '../../../../pgv/README.md?raw';
 import migration from '../../../../pgv/PG17-MIGRATION.md?raw';
 import deployment from '../../../../VOS.md?raw';
@@ -38,7 +39,7 @@ const text=computed(()=>labels[locale.value as keyof typeof labels]??labels.en);
 const documents=computed(()=>[
 {id:'guide',title:text.value.guide,content:locale.value==='zh-TW'?guideZhTW:locale.value==='zh-CN'?guideZh:guideEn},
 {id:'api',title:text.value.api,content:locale.value==='zh-TW'?apiZhTW:locale.value==='zh-CN'?apiZh:apiEn},
-{id:'manual',title:text.value.manual,content:locale.value==='zh-CN'?manualZh:manualEn},
+{id:'manual',title:text.value.manual,content:locale.value==='zh-TW'?manualZhTW:locale.value==='zh-CN'?manualZh:manualEn},
 {id:'images',title:text.value.images,content:imageNotes},
 {id:'migration',title:'PG16 → PG17',content:migration},
 {id:'deployment',title:text.value.deployment,content:deployment},

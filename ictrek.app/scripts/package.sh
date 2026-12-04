@@ -308,12 +308,13 @@ verify_package() {
   archive_files="$(tar tzf "$app_tarball")"
   printf '%s\n' "$archive_files" | grep -x "manifest.yml" >/dev/null
   printf '%s\n' "$archive_files" | grep -x "icon.png" >/dev/null
+  printf '%s\n' "$archive_files" | grep -qx "README.zh-TW.md"
   for required in recover-pg16.sh init/auto-migrate.sh init/pg-ivm-export.sql init/provision.sh; do
     printf '%s\n' "$archive_files" | grep -Fx "$required" >/dev/null || die "missing migration/recovery file: $required"
   done
   tar tf "$package_path" | grep -qx "app.tar.gz"
   ! tar tf "$package_path" | grep -q "^assets/"
-  package_text="$(for file in .env manifest.yml docker-compose.yml configs.yml routers.yml README.zh-CN.md README.en.md; do
+  package_text="$(for file in .env manifest.yml docker-compose.yml configs.yml routers.yml README.zh-CN.md README.zh-TW.md README.en.md; do
     printf '%s\n' "$archive_files" | grep -x "$file" >/dev/null || continue
     tar xOf "$app_tarball" "$file"
     printf '\n'
@@ -441,7 +442,7 @@ for profile_spec in "${PROFILES[@]}"; do
   done
 done
 
-for file in manifest.yml configs.yml routers.yml README.zh-CN.md README.en.md; do
+for file in manifest.yml configs.yml routers.yml README.zh-CN.md README.zh-TW.md README.en.md; do
   if [[ -f "${SRC_DIR}/${file}" ]]; then
     render_text_file "${SRC_DIR}/${file}" "${STAGE_DIR}/${file}"
   fi
@@ -460,7 +461,7 @@ PACKAGE_PATH="${DIST_DIR}/${PACKAGE_NAME}"
 
 rm -rf "$PACKAGE_ROOT"
 mkdir -p "$PACKAGE_ROOT"
-TAR_FILES=(.env manifest.yml docker-compose.yml configs.yml routers.yml icon.png README.zh-CN.md)
+TAR_FILES=(.env manifest.yml docker-compose.yml configs.yml routers.yml icon.png README.zh-CN.md README.zh-TW.md)
 [[ -f "${STAGE_DIR}/README.en.md" ]] && TAR_FILES+=(README.en.md)
 [[ -d "${STAGE_DIR}/init" ]] && TAR_FILES+=(init)
 TAR_FILES+=(recover-pg16.sh)

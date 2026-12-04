@@ -2,9 +2,15 @@ id: com.ictrek.pgv
 name:
   zh-CN: PGV
   en: PGV
+  zh-TW: PGV
 description:
   zh-CN: 为 VOS 应用提供可复用的 Postgres 和 Redis 服务，预置应用数据库、用户和向量扩展，并提供 DBX 管理界面。
   en: Shared Postgres and Redis services with pre-provisioned app databases, vector extensions, and an embedded DBX viewer.
+  zh-TW: 為 VOS 應用程式提供可共用的 PostgreSQL 與 Redis 服務，預先建立應用程式資料庫、使用者與向量擴充功能，並內建 DBX 管理介面。
+  ja: VOS アプリ向けに共有 PostgreSQL と Redis を提供します。アプリ用データベースとユーザー、ベクトル拡張、DBX 管理画面を備えています。
+  ko: VOS 앱에 공유 PostgreSQL 및 Redis 서비스를 제공합니다. 앱 데이터베이스와 사용자, 벡터 확장 기능, DBX 관리 화면이 포함됩니다.
+  ru: Общие сервисы PostgreSQL и Redis для приложений VOS с готовыми базами данных, пользователями, векторными расширениями и интерфейсом управления DBX.
+  fr: Services PostgreSQL et Redis partagés pour les applications VOS, avec bases et comptes préconfigurés, extensions vectorielles et interface de gestion DBX.
 version: __APP_VERSION__
 author: ictrek
 category: [storage, ai]

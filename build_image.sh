@@ -2,13 +2,14 @@
 # Run on an architecture-matched build host; source is synchronized locally first.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SHEET=""; IMAGES=pgv-viewer; BUILD_ONLY=false
+SHEET=""; IMAGES=pgv-viewer; BUILD_ONLY=false; VIEWER_BASE=""
 while [[ $# -gt 0 ]]; do
  case "$1" in
   --sheet) SHEET="$2"; shift 2 ;;
   --images) IMAGES="$2"; shift 2 ;;
   --build-only) BUILD_ONLY=true; shift ;;
-  -h|--help) echo 'build_image.sh --sheet AMD_with_cuda|ARM_without_cuda --images pgv-viewer[,pgv] [--build-only]';exit 0 ;;
+  --viewer-base) [[ $# -ge 2 ]] || exit 1; VIEWER_BASE="$2"; shift 2 ;;
+  -h|--help) echo 'build_image.sh --sheet AMD_with_cuda|ARM_without_cuda --images pgv-viewer[,pgv] [--build-only] [--viewer-base <published-pgv-viewer-image>]';exit 0 ;;
   *) echo "Unknown argument: $1" >&2;exit 1 ;;
  esac
 done
@@ -31,7 +32,14 @@ for component in "${SELECTED[@]}"; do
   TAG="${PGV_VIEWER_IMAGE_TAG:-${PROFILE}_dbx_0.6.62_$(date +%Y%m%d%H%M%S)}"
   REPOSITORY=swr.cn-southwest-2.myhuaweicloud.com/ictrek/pgv-viewer
   IMAGE="$REPOSITORY:$TAG"
-  docker buildx build --load --provenance=false --sbom=false --platform "$PLATFORM" --build-arg "RUST_IMAGE=${PGV_RUST_IMAGE:-rust:1-trixie}" -t "$IMAGE" \
+  BUILD_ARGS=(--build-arg "RUST_IMAGE=${PGV_RUST_IMAGE:-rust:1-trixie}")
+  if [[ -n "$VIEWER_BASE" ]]; then
+    [[ "$VIEWER_BASE" == "$REPOSITORY:${PROFILE}_"* ]] || { echo 'Use a published PGV viewer image for this profile' >&2; exit 1; }
+    [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$VIEWER_BASE")" == "$PLATFORM" ]] || { echo 'Pull the base viewer image for this architecture first' >&2; exit 1; }
+    docker manifest inspect "$VIEWER_BASE" >/dev/null
+    BUILD_ARGS+=(--target viewer-frontend --build-arg "PGV_VIEWER_BASE=$VIEWER_BASE")
+  fi
+  docker buildx build --load --provenance=false --sbom=false --platform "$PLATFORM" "${BUILD_ARGS[@]}" -t "$IMAGE" \
     -f "$BUILD_ROOT/context/docker/vos/Dockerfile" "$BUILD_ROOT/context" > "$BUILD_ROOT/build-${PROFILE}.log" 2>&1 </dev/null
   node --test "$ROOT/docker/vos/gateway.test.mjs" "$ROOT/docker/vos/scheduler.test.mjs"
   PG_IMAGE="${PGV_VERIFY_IMAGE:-$(python3 "$ROOT/scripts/record_image.py" --sheet "$SHEET" --component pgv --repository swr.cn-southwest-2.myhuaweicloud.com/ictrek/pgv --resolve)}"

@@ -45,6 +45,8 @@ Run Git locally only. Sync the complete source to `~/dev/repos/pgv` on architect
 ./build_image.sh --sheet AMD_with_cuda --images pgv
 ```
 
+For a viewer-only interface update, pull the same architecture’s published viewer image and pass `--viewer-base <published-pgv-viewer-image>` with `--images pgv-viewer`. The build replaces the viewer’s static assets from the current source and runs the existing PostgreSQL, Redis, and viewer checks before publication.
+
 The `pgv-viewer` component has its own Feishu column and Huawei registry repository. PostgreSQL continues to resolve the existing `pgv` column; Redis reuses the existing published architecture images. Publish and verify every affected image before packaging.
 
 After committing/pushing verified code, run `./ictrek.app/scripts/update_version.sh patch` locally. The only fork workflow is `.github/workflows/vos-release.yml`; it packages both architectures using Feishu, publishes the GitHub Release, and uploads to VOS App Store. Required Actions Secrets are `FEISHU_APP_ID`, `FEISHU_APP_SECRET`, `APPSTORE_IP`, `APPSTORE_TOKEN`. The canonical Feishu document ID is fixed configuration, not a secret.
