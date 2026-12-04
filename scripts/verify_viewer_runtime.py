@@ -5,6 +5,7 @@ import base64
 import json
 import ipaddress
 import os
+import re
 from pathlib import Path
 import secrets
 import shutil
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import time
 from urllib.error import HTTPError
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -137,7 +139,12 @@ try:
     origin = 'http://' + address
     ready(origin+'/healthz')
     status, headers, page = client(origin+base+'/')
-    assert status == 200 and b'/app/com.ictrek.pgv/assets/' in page
+    assert status == 200
+    module = re.search(rb'<script[^>]+src="(\./assets/[^"]+\.js)"', page)
+    assert module is not None, 'PGV must serve a relative entry script'
+    script_url = urljoin(origin + base + '/', module[1].decode())
+    script_status, script_headers, _ = client(script_url)
+    assert script_status == 200 and 'javascript' in script_headers['Content-Type']
     assert "frame-ancestors 'self'" in headers['Content-Security-Policy']
     for token in [None, 'validation-user', 'invalid']:
         try:
