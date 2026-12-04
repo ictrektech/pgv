@@ -12,7 +12,7 @@ routers:
       fr: Connecteur de bases de données
     icon: lucide:database
     order: 200
-    iframe-src: /app/com.ictrek.pgv/
+    iframe-src: ./app/com.ictrek.pgv/
     keep-alive: true
     entry-point: true
     embed: true
@@ -28,6 +28,6 @@ routers:
       fr: Guide d’intégration
     icon: lucide:book-open
     order: 210
-    iframe-src: /app/com.ictrek.pgv/integration-guide
+    iframe-src: ./app/com.ictrek.pgv/integration-guide
     keep-alive: true
     embed: true

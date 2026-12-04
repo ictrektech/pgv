@@ -11,6 +11,10 @@ test('mutations require same origin, ordinary reads may omit Origin',()=>{
  assert.equal(sameOrigin({method:'POST',headers:{host:'vos'}}),false);
  assert.equal(sameOrigin({method:'POST',headers:{host:'vos',origin:'https://evil'}}),false);
  assert.equal(sameOrigin({method:'POST',headers:{host:'vos',origin:'https://vos'}}),true);
+ const relay={host:'vos',origin:'https://remote.example','sec-fetch-site':'same-origin'};
+ assert.equal(sameOrigin({method:'POST',headers:relay}),true);
+ assert.equal(sameOrigin({method:'POST',headers:{...relay,'sec-fetch-site':'cross-site'}}),false);
+ assert.equal(sameOrigin({method:'POST',headers:{...relay,origin:'http://remote.example'}}),false);
 });
 test('only server-verified VOS administrators may enter',async()=>{
  const user=claims=>async()=>({ok:true,json:async()=>({code:0,data:claims})});
@@ -46,6 +50,21 @@ test('sandbox asset tickets authorize only static plugin assets and expire with 
  try{
   const login=await fetch(origin+BASE+'/api/vos/login',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({access_token:'validation'})});
   assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0],{assets}=await login.json();
+  const remoteLogin=async publicBase=>fetch(origin+BASE+'/api/vos/login',{
+   method:'POST',
+   headers:{origin:'https://remote.example','sec-fetch-site':'same-origin','content-type':'application/json'},
+   body:JSON.stringify({access_token:'validation',public_base_path:publicBase}),
+  });
+  const remote=await remoteLogin('/device-1'+BASE);
+  assert.equal(remote.status,200);
+  const remoteCookie=remote.headers.get('set-cookie');
+  assert.match(remoteCookie,/; Path=\/device-1\/app\/com\.ictrek\.pgv\/; HttpOnly; SameSite=Strict/);
+  assert.match(remoteCookie,/; Secure$/);
+  await remote.text();
+  const invalid=await remoteLogin('/device-1/; Path=/');
+  assert.equal(invalid.status,400);
+  assert.equal(invalid.headers.get('set-cookie'),null);
+  await invalid.text();
   const configs=await (await fetch(origin+BASE+'/api/ai/configs',{headers:{cookie}})).json();
   assert.deepEqual(configs[0],{id:'manual-provider',endpoint:'https://example.invalid/v1',apiKey:'fixture-key',model:'manual-model'});
   assert.equal(configs[1].endpoint,'vos://v-scheduler');

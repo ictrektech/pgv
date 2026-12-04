@@ -1,5 +1,7 @@
 # PGV · DBX
 
+Open PGV from the VOS App Drawer. Direct access uses the existing entry point. Through a remote URL, assets and login requests keep the device prefix.
+
 When upgrading, keep the app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when upgrading over the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
 
 The PGV group in VOS has exactly two sibling pages: **Database Connector** and **Integration Guide**. The guide covers connection settings, database creation, initial accounts, configuration reference and complete migration/maintenance documents.

@@ -13,8 +13,18 @@ function inferredRuntimeBasePath(pathname: string): string {
   return normalized;
 }
 
+export const PGV_APP_PATH = "/app/com.ictrek.pgv";
+
+export function pgvAppBasePath(pathname: string): string | undefined {
+  const match = /^(\/(?:[A-Za-z0-9_~.+%-]+\/)*)app\/com\.ictrek\.pgv(?=\/|$)/.exec(pathname);
+  return match?.[0];
+}
+
 export function dbxWebBasePath(pathname = globalThis.location?.pathname ?? "", buildBase = import.meta.env.BASE_URL): string {
   const configured = normalizeBasePath(buildBase);
+  if (import.meta.env.VITE_PGV_VOS === "1" || configured === PGV_APP_PATH) {
+    return pgvAppBasePath(pathname) ?? PGV_APP_PATH;
+  }
   if (configured) return configured;
   return normalizeBasePath(inferredRuntimeBasePath(pathname));
 }

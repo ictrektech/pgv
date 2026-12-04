@@ -4,7 +4,7 @@ set -euo pipefail
 APP_NAME="pgv"
 APP_ID="com.ictrek.pgv"
 ROUTER_PAGE_ID="pgv"
-ROUTER_IFRAME_SRC="/app/com.ictrek.pgv/"
+ROUTER_IFRAME_SRC="./app/com.ictrek.pgv/"
 ROUTER_HASH_PATH="#/app/app-drawer/com.ictrek.pgv/pgv"
 FRONTEND_BASE_PATH="/app/com.ictrek.pgv"
 SPREADSHEET_TOKEN="${FEISHU_SPREADSHEET_TOKEN:-Htotsn3oahO1zxt73YMcaB1zn8e}"
@@ -362,7 +362,7 @@ verify_package() {
     die "routers.yml sidebar iframe-src must be ${ROUTER_IFRAME_SRC}"
   fi
   if printf '%s\n' "$routers_text" | grep -Eq 'iframe-src:[[:space:]]*https?://'; then
-    die "routers.yml iframe-src must use a VOS same-origin /app/<app-id>/ path"
+    die "routers.yml iframe-src must use a VOS same-origin app path"
   fi
   if ! printf '%s\n' "$routers_text" | grep -q 'entry-point:[[:space:]]*true'; then
     die "routers.yml sidebar page must declare entry-point: true"

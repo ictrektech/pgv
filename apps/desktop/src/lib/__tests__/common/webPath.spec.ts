@@ -36,3 +36,12 @@ describe("webPath", () => {
     expect(apiWebSocketUrl("/redis/session/123", "/dbx", { protocol: "https:", host: "example.test" })).toBe("wss://example.test/dbx/api/redis/session/123");
   });
 });
+
+describe("PGV on a VOS remote access prefix", () => {
+  it("preserves the device prefix for both the viewer and the guide", () => {
+    expect(dbxWebBasePath("/app/com.ictrek.pgv/", "/app/com.ictrek.pgv/")).toBe("/app/com.ictrek.pgv");
+    expect(dbxWebBasePath("/bd40eb/app/com.ictrek.pgv/", "/app/com.ictrek.pgv/")).toBe("/bd40eb/app/com.ictrek.pgv");
+    expect(dbxWebBasePath("/bd40eb/app/com.ictrek.pgv/integration-guide", "/app/com.ictrek.pgv/")).toBe("/bd40eb/app/com.ictrek.pgv");
+    expect(dbxWebBasePath("/site-2/device_A/app/com.ictrek.pgv/", "/app/com.ictrek.pgv/")).toBe("/site-2/device_A/app/com.ictrek.pgv");
+  });
+});

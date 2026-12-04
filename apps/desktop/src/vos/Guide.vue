@@ -16,7 +16,9 @@ import deployment from '../../../../VOS.md?raw';
 import config from '../../../../ictrek.app/src/configs.yml?raw';
 import {syncVosState} from './bridge';
 import {localeFromLanguageTag, type Locale} from '@/i18n';
-const logo=import.meta.env.BASE_URL+'pgv-logo.svg';
+import { dbxWebBasePath, PGV_APP_PATH, webPath } from '@/lib/common/webPath';
+const logo = webPath('/pgv-logo.svg');
+const connectorHref = dbxWebBasePath().slice(0, -PGV_APP_PATH.length) + '/#/app/app-drawer/com.ictrek.pgv/pgv';
 const locale=ref<Locale>('zh-CN'), selected=ref('guide');
 void syncVosState(state=>{
   const next=localeFromLanguageTag(state.locale);
@@ -53,7 +55,7 @@ const html=computed(()=>content.value.replace(/<pre>/g,`<div class="pgv-code"><b
 </script>
 <template>
 <main ref="page" class="pgv-guide">
-<header><img :src="logo" alt="PGV" width="48" height="48"><div><h1>PGV · {{text.heading}}</h1><p>PostgreSQL 17 · Redis · VOS</p></div><a href="/#/app/app-drawer/com.ictrek.pgv/pgv" target="_top">{{text.connector}}</a></header>
+<header><img :src="logo" alt="PGV" width="48" height="48"><div><h1>PGV · {{text.heading}}</h1><p>PostgreSQL 17 · Redis · VOS</p></div><a :href="connectorHref" target="_top">{{text.connector}}</a></header>
 <div class="pgv-guide-layout"><nav :aria-label="text.nav"><button v-for="doc in documents" :key="doc.id" :aria-current="selected===doc.id?'page':undefined" @click="select(doc.id)">{{doc.title}}</button></nav><article @click="copy" v-html="html" /></div>
 </main>
 </template>

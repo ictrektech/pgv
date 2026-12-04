@@ -12,7 +12,14 @@ const HOP = new Set(['connection','keep-alive','proxy-authenticate','proxy-autho
 export function sameOrigin(request) {
     const origin = request.headers.origin;
     if (!origin) return ['GET','HEAD'].includes(request.method);
-    try {const u = new URL(origin); return ['http:','https:'].includes(u.protocol) && u.host === request.headers.host;} catch {return false;}
+    try {
+        const url = new URL(origin);
+        if (!['http:', 'https:'].includes(url.protocol)) return false;
+        if (url.host === request.headers.host) return true;
+        // The remote VOS relay rewrites Host. Browsers set Fetch Metadata from
+        // the public request URL, before the relay removes its routing prefix.
+        return url.protocol === 'https:' && request.headers['sec-fetch-site'] === 'same-origin';
+    } catch { return false; }
 }
 export async function verifyAdministrator(token, userinfoUrl, fetcher = fetch) {
     if (typeof token !== 'string' || !token || token.length > 16384) throw Error('Invalid session');
@@ -90,7 +97,8 @@ export function createGateway({userinfoUrl,webRoot='/app/static',schedulerBridge
             if(path==='/api/vos/login'){
                 if(req.method!=='POST')return reply(res,405);
                 try{
-                    const {access_token:token}=await jsonBody(req);
+                    const {access_token:token,public_base_path:publicBase=BASE}=await jsonBody(req);
+                    if (typeof publicBase !== 'string' || !/^(\/(?:[A-Za-z0-9_~.+%-]+\/)*)app\/com\.ictrek\.pgv$/.test(publicBase)) return reply(res,400);
                     const subject=await verifyAdministrator(token,userinfoUrl);
                     for(const [id,s] of sessions)if(s.expires<Date.now())invalidate(id);
                     // VOS may mount the same keep-alive page more than once. Refresh
@@ -107,7 +115,7 @@ export function createGateway({userinfoUrl,webRoot='/app/static',schedulerBridge
                     session.token=token;session.expires=Date.now()+43200000;
                     const {assets}=session;
                     assetSessions.set(assets,id);
-                    res.setHeader('set-cookie',`pgv_vos_session=${id}; Path=${BASE}/; HttpOnly; SameSite=Strict; Max-Age=43200${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`);
+                    res.setHeader('set-cookie',`pgv_vos_session=${id}; Path=${publicBase}/; HttpOnly; SameSite=Strict; Max-Age=43200${req.headers['x-forwarded-proto']==='https'||req.headers.origin?.startsWith('https:')?'; Secure':''}`);
                     res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});return res.end(JSON.stringify({assets}));
                 }catch{return reply(res,403,'VOS administrator required');}
             }

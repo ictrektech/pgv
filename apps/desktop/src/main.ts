@@ -1,4 +1,5 @@
 import {authenticateVosViewer, isVos, syncVosAppearance} from "./vos/bridge";
+import { webPath } from "@/lib/common/webPath";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import "./styles/globals.css";
@@ -81,9 +82,9 @@ async function bootstrap() {
   if (isVos) {
     document.title = "PGV";
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = import.meta.env.BASE_URL + 'pgv-logo.svg';
+    if (icon) icon.href = webPath('/pgv-logo.svg');
   }
-  if (isVos && location.pathname.replace(/\/+$/, '') === '/app/com.ictrek.pgv/integration-guide') {
+  if (isVos && location.pathname.replace(/\/+$/, '') === webPath('/integration-guide')) {
     const {default: Guide} = await import('./vos/Guide.vue');
     createApp(Guide).mount('#root');
     window.dispatchEvent(new Event('dbx:startup-ready'));
