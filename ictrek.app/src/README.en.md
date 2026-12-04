@@ -1,6 +1,6 @@
 # PGV · DBX
 
-Open PGV from the VOS App Drawer. Direct access uses the existing entry point. Through a remote URL, assets and login requests keep the device prefix.
+Open PGV from the VOS App Drawer. Direct access uses the existing entry point. Through a remote URL, assets and login requests keep the device prefix. If an older remote entry shows a VOS sign-in button, select it and confirm in the VOS authorization window to return to the app.
 
 When upgrading, keep the app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when upgrading over the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
 

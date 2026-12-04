@@ -145,6 +145,8 @@ try:
     script_url = urljoin(origin + base + '/', module[1].decode())
     script_status, script_headers, _ = client(script_url)
     assert script_status == 200 and 'javascript' in script_headers['Content-Type']
+    callback_status, _, callback = client(origin+base+'/oauth-callback.html')
+    assert callback_status == 200 and b'<title>VOS sign-in</title>' in callback
     assert "frame-ancestors 'self'" in headers['Content-Security-Policy']
     for token in [None, 'validation-user', 'invalid']:
         try:

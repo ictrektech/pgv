@@ -20,7 +20,7 @@ Redis remains at `pgv-redis:6379`, alias `ictrek-pgv-redis`, no host port, requi
 
 The Database Connector and Integration Guide navigation follow the VOS language on opening and during language switches. The VOS top bar supports Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, and French. The Integration Guide and API reference text are available in Simplified Chinese, Traditional Chinese, and English. The database and API contracts are the same in each language.
 
-The two same-origin pages use relative iframe addresses so PGV opens from the VOS App Drawer through direct and remote access URLs. PGV keeps the remote device prefix in its assets, login, API requests, and session cookie.
+The two same-origin pages use relative iframe addresses so PGV opens from the VOS App Drawer through direct and remote access URLs. PGV keeps the remote device prefix in its assets, login, API requests, and session cookie. If an older remote entry shows a VOS sign-in button, select it and confirm in the VOS authorization window to return to the app.
 
 DBX's native backend binds only to `127.0.0.1:8082` inside the container. Only the gateway on port 8081 is exported (host debug port 25433). The gateway validates a VOS OIDC access token against `/v1000/oauth2/userinfo` and restricts shared database administration to the verified `admin` account. Every HTTP API and WebSocket request requires the gateway session, and mutations require a same-origin Origin header. Client-supplied user headers are never authentication. DBX native password auth is disabled only behind this loopback boundary; no native API port is published. Managed MCP exposure is disabled by the native password-disabled mode.
 
