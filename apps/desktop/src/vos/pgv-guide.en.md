@@ -2,7 +2,7 @@
 
 PGV provides PostgreSQL 17 with vector/search extensions and a dedicated shared Redis. Use Database Connector to manage data, and this page to connect other applications. The document library includes the complete user manual, image/release notes, migration/recovery procedures, VOS deployment and every installation setting, bundled offline with this version.
 
-Install and start `com.ictrek.pgv` first, selecting exactly one architecture profile (`amd` or `arm`). Client app packages should declare a PGV dependency resolved from its latest published release, not a guessed version. Start clients after the database and provisioning services succeed.
+Install and start `com.ictrek.pgv` first, selecting exactly one architecture profile (`amd-cpu` or `arm-cpu`). Client app packages should declare a PGV dependency resolved from its latest published release, not a guessed version. Start clients after the database and provisioning services succeed.
 
 ## 1. Addresses and networking
 

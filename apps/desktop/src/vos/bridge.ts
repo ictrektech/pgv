@@ -30,18 +30,28 @@ export async function authenticateVosViewer() {
 }
 export async function syncVosState(apply:(state:State)=>void|Promise<void>) {
   if(!isVos)return;
-  const bridge=await vosBridge();let revision=0;
-  const offs=['locale-change','theme-change'].map(event=>bridge.broadcast?.on(event,state=>{revision++;void apply(state);}));
-  const before=revision;
-  const state=await bridge.getState?.();
-  if(state&&before===revision)await apply(state);
-  window.addEventListener('pagehide',()=>offs.forEach(off=>off?.()),{once:true});
+  const bridge = await vosBridge();
+  const received = new Set<keyof State>();
+  const offs = (['locale', 'theme'] as const).map(field =>
+    bridge.broadcast?.on(field + '-change', state => {
+      if (!state[field]) return;
+      received.add(field);
+      void apply({ [field]: state[field] });
+    }),
+  );
+  window.addEventListener('pagehide', () => offs.forEach(off => off?.()), { once: true });
+  const state = await bridge.getState?.();
+  if (state) await apply({
+    locale: received.has('locale') ? undefined : state.locale,
+    theme: received.has('theme') ? undefined : state.theme,
+  });
 }
 export async function syncVosAppearance(){
   if(!isVos)return;
-  const [{setLocale},{useTheme}]=await Promise.all([import('@/i18n'),import('@/composables/useTheme')]);
+  const [{localeFromLanguageTag,setLocale},{useTheme}]=await Promise.all([import('@/i18n'),import('@/composables/useTheme')]);
   await syncVosState(async state=>{
-    if(state.locale)await setLocale(state.locale.toLowerCase().startsWith('zh')?'zh-CN':'en');
+    const locale = localeFromLanguageTag(state.locale);
+    if (locale) await setLocale(locale);
     if(state.theme)useTheme().setThemeMode(state.theme==='dark'?'dark':'light');
   });
 }

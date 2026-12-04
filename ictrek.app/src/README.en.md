@@ -26,7 +26,7 @@ offline backup and run the same migration flow after an installation failure.
 This app provides a shared Postgres service on the `vos_default` Docker network
 and provisions separate databases, users, and extensions for WeKnora, Immich, and Nowen Video.
 
-The interface follows the VOS language on startup and live language changes.
+PGV adopts the VOS interface language when it opens and when the language changes. Use the language menu in the VOS top bar to select Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, or French. In standalone PGV, use the app’s Appearance settings. Database protocols and API contracts are the same in each language.
 The Discord promotion entry is hidden. A blue/cyan voxel V identifies PGV in both
 the workspace and the VOS app list. The light-blue Production banner identifies the shared
 business database connection; it is not an error.

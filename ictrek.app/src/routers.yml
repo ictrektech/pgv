@@ -5,6 +5,11 @@ routers:
     title:
       zh-CN: 数据库连接器
       en: Database Connector
+      zh-TW: 資料庫連接器
+      ja: データベースコネクタ
+      ko: 데이터베이스 커넥터
+      ru: Подключение к базам данных
+      fr: Connecteur de bases de données
     icon: lucide:database
     order: 200
     iframe-src: /app/com.ictrek.pgv/
@@ -16,6 +21,11 @@ routers:
     title:
       zh-CN: 接入指南
       en: Integration Guide
+      zh-TW: 接入指南
+      ja: 連携ガイド
+      ko: 연동 가이드
+      ru: Руководство по интеграции
+      fr: Guide d’intégration
     icon: lucide:book-open
     order: 210
     iframe-src: /app/com.ictrek.pgv/integration-guide

@@ -3,19 +3,20 @@ import en from "./locales/en";
 import { safeLocalStorageGet } from "@/lib/backend/safeStorage";
 import { persistAppLocale } from "@/lib/app/appAppearance";
 
-export type Locale = "az" | "en" | "es" | "id" | "it" | "ja" | "ko" | "pt-BR" | "pl" | "ru" | "th" | "tr" | "zh-CN" | "zh-TW";
+export type Locale = "az" | "en" | "es" | "fr" | "id" | "it" | "ja" | "ko" | "pt-BR" | "pl" | "ru" | "th" | "tr" | "zh-CN" | "zh-TW";
 type LocaleMessages = Record<string, unknown>;
 type I18nGlobal = {
   locale: { value: Locale };
   setLocaleMessage: (locale: Locale, messages: LocaleMessages) => void;
 };
 
-const supportedLocales: Locale[] = ["az", "en", "es", "id", "it", "ja", "ko", "pt-BR", "pl", "ru", "th", "tr", "zh-CN", "zh-TW"];
+const supportedLocales: Locale[] = ["az", "en", "es", "fr", "id", "it", "ja", "ko", "pt-BR", "pl", "ru", "th", "tr", "zh-CN", "zh-TW"];
 const defaultLocale: Locale = "en";
 const loadedLocales = new Set<Locale>([defaultLocale]);
 const localeLoaders: Record<Exclude<Locale, "en">, () => Promise<{ default: LocaleMessages }>> = {
   az: () => import("./locales/az"),
   es: () => import("./locales/es"),
+  fr: () => import("./locales/fr.json"),
   id: () => import("./locales/id"),
   it: () => import("./locales/it"),
   ja: () => import("./locales/ja"),
@@ -38,7 +39,7 @@ export function normalizeLocale(value: string | null): Locale | null {
 
 export function localeFromLanguageTag(value: string | null | undefined): Locale | null {
   if (!value) return null;
-  const normalized = value.replace("_", "-").toLowerCase();
+  const normalized = value.trim().replaceAll("_", "-").toLowerCase();
   if (normalized === "zh" || normalized.startsWith("zh-")) {
     if (normalized.includes("hant") || normalized.startsWith("zh-tw") || normalized.startsWith("zh-hk") || normalized.startsWith("zh-mo")) {
       return "zh-TW";
@@ -48,6 +49,7 @@ export function localeFromLanguageTag(value: string | null | undefined): Locale 
   if (normalized === "az" || normalized.startsWith("az-")) return "az";
   if (normalized === "en" || normalized.startsWith("en-")) return "en";
   if (normalized === "es" || normalized.startsWith("es-")) return "es";
+  if (normalized === "fr" || normalized.startsWith("fr-")) return "fr";
   if (normalized === "id" || normalized.startsWith("id-")) return "id";
   if (normalized === "it" || normalized.startsWith("it-")) return "it";
   if (normalized === "ja" || normalized.startsWith("ja-")) return "ja";
@@ -107,6 +109,7 @@ export async function loadLocaleMessages(locale: Locale) {
 export async function loadSavedLocale() {
   await loadLocaleMessages(initialLocale);
   persistAppLocale(initialLocale);
+  if (typeof document !== "undefined") document.documentElement.lang = initialLocale;
 }
 
 async function applyTransientLocale(locale: Locale) {
@@ -114,6 +117,7 @@ async function applyTransientLocale(locale: Locale) {
   await loadLocaleMessages(locale);
   if (requestId !== localeRequestId) return;
   i18nGlobal.locale.value = locale;
+  if (typeof document !== "undefined") document.documentElement.lang = locale;
 }
 
 // Temporary previews deliberately skip persistence and backend synchronization.
@@ -139,6 +143,7 @@ export async function setLocale(locale: Locale) {
   // A later explicit selection wins; hover/restore requests must not undo it.
   if (persistedLocale !== locale) return;
   i18nGlobal.locale.value = locale;
+  if (typeof document !== "undefined") document.documentElement.lang = locale;
 }
 
 export function currentLocale(): Locale {
