@@ -63,8 +63,8 @@ export const tableCopyTaskZhCN = {
 export const tableCopyTaskZhTW = {
   ...tableCopyTaskZhCN,
   backgroundStarted: "複製已開始，可在頂部「背景工作」中查看進度。",
-  backgroundFinished: "複製資料表：{status}。可在「背景工作」中查看詳情。",
-  details: "查看詳情",
+  backgroundFinished: "複製資料表：{status}。可在「背景工作」中查看詳細資訊。",
+  details: "查看詳細資訊",
   hide: "收起到背景",
   title: "複製資料表",
   preparing: "正在準備複製…",

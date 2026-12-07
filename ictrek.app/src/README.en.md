@@ -33,6 +33,8 @@ The Discord promotion entry is hidden. A blue/cyan voxel V identifies PGV in bot
 the workspace and the VOS app list. The light-blue Production banner identifies the shared
 business database connection; it is not an error.
 
+The Traditional Chinese interface uses Taiwanese terminology for database connections, tables, import and export, and search administration.
+
 ## Network Address
 
 Containers on `vos_default` should connect to:
