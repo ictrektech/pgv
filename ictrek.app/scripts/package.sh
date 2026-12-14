@@ -305,6 +305,7 @@ verify_package() {
   local compose_text
   local sidebar_route
   log "Verify app.tar.gz contents"
+  python3 "$ROOT_DIR/scripts/check_offline.py" "$app_tarball"
   archive_files="$(tar tzf "$app_tarball")"
   printf '%s\n' "$archive_files" | grep -x "manifest.yml" >/dev/null
   printf '%s\n' "$archive_files" | grep -x "icon.png" >/dev/null

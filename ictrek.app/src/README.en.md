@@ -1,5 +1,7 @@
 # PGV · DBX
 
+Keep the selected platform images available locally for offline startup. PGV can recreate its temporary runtime directory. VOS provisions persistent directories. Reuse the original volume on upgrade. If PGV reports “PGV storage not ready”, restore the original mount and check PostgreSQL data, Redis AOF files and directory permissions before enabling the app again. Do not create empty directories or remove migration records. Upgrades briefly interrupt database connections. APIs, ports and authentication are unchanged.
+
 Open PGV from the VOS App Drawer. Direct access uses the existing entry point. Through a remote URL, assets and login requests keep the device prefix. If an older remote entry shows a VOS sign-in button, select it and confirm in the VOS authorization window to return to the app.
 
 When upgrading, keep the app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when upgrading over the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.

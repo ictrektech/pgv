@@ -1,5 +1,7 @@
 # PGV
 
+Keep the selected platform images available locally for offline startup. PGV can recreate its temporary runtime directory. VOS provisions persistent directories. Reuse the original volume on upgrade. If PGV reports “PGV storage not ready”, restore the original mount and check PostgreSQL data, Redis AOF files and directory permissions before enabling the app again. Do not create empty directories or remove migration records. Upgrades briefly interrupt database connections. APIs, ports and authentication are unchanged.
+
 Shared PostgreSQL 17, vector/search extensions, dedicated Redis and an embedded DBX viewer for VOS. The app remains `com.ictrek.pgv`; existing service endpoints, database roles, credentials and storage paths remain compatible.
 
 The VOS app contains exactly two sibling pages: **Database Connector** and **Integration Guide**. VOS administrator authentication, automatic PG/Redis connections, live locale/theme synchronization, PGV branding and pale-blue production marking are included. The guide is static and cannot replace the connector session.

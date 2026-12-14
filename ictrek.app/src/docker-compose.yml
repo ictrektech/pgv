@@ -1,5 +1,19 @@
+x-runtime: &runtime
+  type: bind
+  source: /var/run/vos/apps/com.ictrek.pgv
+  target: /var/run/vos/apps/com.ictrek.pgv
+  bind: {create_host_path: true}
+
+x-init: &init
+  type: bind
+  source: ./init
+  target: /init
+  read_only: true
+  bind: {create_host_path: false}
+
 x-ictrek-pgv-base: &ictrek-pgv-base
   restart: unless-stopped
+  entrypoint: ["/bin/sh", "/init/storage-guard.sh", "postgres"]
   shm_size: ${POSTGRES_SHM_SIZE:-256mb}
   networks:
     vos_default:
@@ -16,10 +30,19 @@ x-ictrek-pgv-base: &ictrek-pgv-base
     POSTGRES_INITDB_ARGS: "${POSTGRES_INITDB_ARGS:---data-checksums}"
     DB_STORAGE_TYPE: ${DB_STORAGE_TYPE:-}
   volumes:
-    - ${VOS_APP_STORAGE_PATH}/data:/var/lib/postgresql/data
-    - ${VOS_APP_STORAGE_PATH}/config:/etc/ictrek-pgv
+    - *runtime
+    - *init
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/data
+      target: /var/lib/postgresql/data
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/config
+      target: /etc/ictrek-pgv
+      bind: {create_host_path: false}
   healthcheck:
     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_DB:-postgres}"]
+    start_interval: 1s
     interval: 10s
     timeout: 10s
     start_period: 30s
@@ -38,6 +61,7 @@ x-ictrek-pgv-migrate-base: &ictrek-pgv-migrate-base
   restart: "no"
   network_mode: none
   environment:
+    PGV_STORAGE_SOURCE: ${VOS_APP_STORAGE_PATH}
     POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
     POSTGRES_PASSWORD: ${VOS_POSTGRES_PASSWORD:?VOS_POSTGRES_PASSWORD is required}
     POSTGRES_DB: ${POSTGRES_DB:-postgres}
@@ -53,9 +77,14 @@ x-ictrek-pgv-migrate-base: &ictrek-pgv-migrate-base
     NOWEN_DB_USER: ${NOWEN_DB_USER:-nowen}
     NOWEN_DB_PASSWORD: ${NOWEN_DB_PASSWORD:-nowen_password}
   volumes:
-    - ${VOS_APP_STORAGE_PATH}:/pgv-storage
-    - ./init:/init:ro
-  entrypoint: ["/bin/bash", "/init/auto-migrate.sh"]
+    - *runtime
+    - *init
+    - pgv-storage-check:/pgv-check
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}
+      target: /pgv-storage
+      bind: {create_host_path: false}
+  entrypoint: ["/bin/sh", "/init/storage-guard.sh", "migrate"]
 
 x-ictrek-pgv-provision-base: &ictrek-pgv-provision-base
   restart: "no"
@@ -78,15 +107,17 @@ x-ictrek-pgv-provision-base: &ictrek-pgv-provision-base
     NOWEN_DB_USER: ${NOWEN_DB_USER:-nowen}
     NOWEN_DB_PASSWORD: ${NOWEN_DB_PASSWORD:-nowen_password}
   volumes:
-    - ./init:/init:ro
+    - *runtime
+    - *init
   entrypoint: ["/bin/bash", "/init/provision.sh"]
 
 x-ictrek-pgv-viewer-base: &ictrek-pgv-viewer-base
-  pull_policy: always
+  pull_policy: missing
   restart: unless-stopped
   networks:
     vos_default:
       aliases: [pgv-viewer]
+  entrypoint: ["/bin/sh", "/init/storage-guard.sh", "viewer"]
   ports:
     - "${PGV_VIEWER_PORT:-25433}:8081"
   environment:
@@ -100,7 +131,12 @@ x-ictrek-pgv-viewer-base: &ictrek-pgv-viewer-base
     PGV_REDIS_HOST: pgv-redis
     PGV_REDIS_PASSWORD: ${VOS_REDIS_PASSWORD:?VOS_REDIS_PASSWORD is required}
   volumes:
-    - ${VOS_APP_STORAGE_PATH}/viewer:/data
+    - *runtime
+    - *init
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/viewer
+      target: /data
+      bind: {create_host_path: false}
   labels:
     - "traefik.enable=true"
     - "traefik.docker.network=vos_default"
@@ -129,13 +165,17 @@ x-ictrek-pgv-redis-base: &ictrek-pgv-redis-base
         - ictrek-pgv-redis
   environment:
     REDIS_PASSWORD: ${VOS_REDIS_PASSWORD:?VOS_REDIS_PASSWORD is required}
-  entrypoint: ["/bin/sh", "-ec"]
-  command:
-    - 'exec /usr/local/bin/docker-entrypoint.sh redis-server --appendonly yes --appendfsync everysec --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"'
+  entrypoint: ["/bin/sh", "/init/storage-guard.sh", "redis"]
   volumes:
-    - ${VOS_APP_STORAGE_PATH}/redis:/data
+    - *runtime
+    - *init
+    - type: bind
+      source: ${VOS_APP_STORAGE_PATH}/redis
+      target: /data
+      bind: {create_host_path: false}
   healthcheck:
     test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+    start_interval: 1s
     interval: 10s
     timeout: 5s
     retries: 6
@@ -145,33 +185,39 @@ x-ictrek-pgv-redis-base: &ictrek-pgv-redis-base
 services:
   ictrek-pgv-redis-arm:
     <<: *ictrek-pgv-redis-base
+    depends_on:
+      ictrek-pgv-migrate-arm:
+        condition: service_completed_successfully
     profiles: ["arm-cpu"]
     image: ${REDIS_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   ictrek-pgv-redis-amd:
     <<: *ictrek-pgv-redis-base
+    depends_on:
+      ictrek-pgv-migrate-amd:
+        condition: service_completed_successfully
     profiles: ["amd-cpu"]
     image: ${REDIS_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   ictrek-pgv-migrate-arm:
     <<: *ictrek-pgv-migrate-base
     profiles: ["arm-cpu"]
     image: ${POSTGRES_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   ictrek-pgv-migrate-amd:
     <<: *ictrek-pgv-migrate-base
     profiles: ["amd-cpu"]
     image: ${POSTGRES_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
 
   ictrek-pgv-arm:
     <<: *ictrek-pgv-arm-base
     profiles: ["arm-cpu"]
     image: ${POSTGRES_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       ictrek-pgv-migrate-arm:
         condition: service_completed_successfully
@@ -180,7 +226,7 @@ services:
     <<: *ictrek-pgv-amd-base
     profiles: ["amd-cpu"]
     image: ${POSTGRES_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       ictrek-pgv-migrate-amd:
         condition: service_completed_successfully
@@ -189,7 +235,7 @@ services:
     <<: *ictrek-pgv-provision-base
     profiles: ["arm-cpu"]
     image: ${POSTGRES_ARM_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       ictrek-pgv-arm:
         condition: service_healthy
@@ -198,7 +244,7 @@ services:
     <<: *ictrek-pgv-provision-base
     profiles: ["amd-cpu"]
     image: ${POSTGRES_AMD_IMAGE}
-    pull_policy: always
+    pull_policy: missing
     depends_on:
       ictrek-pgv-amd:
         condition: service_healthy
@@ -226,3 +272,8 @@ services:
 networks:
   vos_default:
     external: true
+
+
+# Independent project-local witness only, never database files or credentials.
+volumes:
+  pgv-storage-check: {}

@@ -38,6 +38,14 @@ jobs:
           }
           EOF
 
+      - name: Install Compose validation dependency
+        if: github.event_name == 'push'
+        run: python3 -c 'import yaml' || python3 -m pip install PyYAML==6.0.3
+
+      - name: Test offline startup and storage contract
+        if: github.event_name == 'push'
+        run: python3 ictrek.app/scripts/test_offline.py
+
       - name: Build pull-mode package
         if: github.event_name == 'push'
         run: |
